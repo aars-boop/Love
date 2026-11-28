@@ -1,0 +1,1616 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Fleurs d’amour</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================
+   FLEURS D’AMOUR — feuille de style (couleurs, tailles, mise en page)
+   ----------------------------------------------------------
+   Plan du fichier :
+     1. Variables de couleur   ← pour changer les couleurs, c'est ici
+     2. Base de la page
+     3. Photo : accueil, fond derrière la carte, confirmation
+     4. La carte : page, arche, onglets, liste des plats, pied
+     5. Bouton panier
+     6. Panneau du bas et récapitulatif
+     7. Mouvement réduit
+
+   Idée générale : une carte de restaurant en papier posée sur la
+   table de la photo d'accueil. Les couleurs viennent de la photo :
+   ambre des flammes, vert sauge de la bougie, abricot des fleurs.
+   Le mode sombre suit le réglage du téléphone.
+   ========================================================== */
+
+/* ==========================================================
+   1. VARIABLES DE COULEUR
+   Chaque couleur est écrite UNE fois ici, puis réutilisée partout
+   avec var(--nom). Les couleurs du mode clair sont juste en dessous ;
+   celles du mode sombre viennent après (mêmes noms).
+   ========================================================== */
+:root {
+  --stage: #1B110C;          /* fond derrière la carte (identique en clair et en sombre) */
+  --card: #FBF4E8;           /* papier de la carte */
+  --inset: #F3E8D6;          /* fond de la zone de texte du mot pour le chef */
+  --ink: #3B2A20;            /* texte principal */
+  --muted: #7A6554;          /* texte secondaire (descriptions) */
+  --line: rgba(183, 121, 58, 0.5);       /* filets et contours */
+  --line-soft: rgba(183, 121, 58, 0.28); /* filets discrets */
+  --accent: #B7793A;         /* ambre : cases cochées, soulignement de l'onglet */
+  --accent-text: #8A5522;    /* ambre foncé : petits textes colorés */
+  --rose: #D9A9A0;           /* rose thé : point sur les onglets */
+  --selected: #F6E4CF;       /* fond d'un plat coché (abricot) */
+  --petal: rgba(217, 169, 160, 0.42);    /* pétales du décor */
+  --leaf: rgba(111, 127, 98, 0.24);      /* feuilles du décor */
+  --chili: #C4472B;          /* piments */
+  --primary: #56654B;        /* vert sauge : bouton panier, boutons principaux */
+  --on-primary: #FBF4E8;     /* texte sur le vert sauge */
+  --disabled-bg: #E6D9C6;    /* bouton inactif : fond */
+  --disabled-ink: #8A7767;   /* bouton inactif : texte */
+  --scrim: rgba(20, 12, 8, 0.62);        /* voile derrière le panneau du bas */
+
+  /* Écrans sur photo (accueil, confirmation) : identiques en clair et en sombre */
+  --hero-ink: #FBF4E8;       /* texte sur la photo */
+  --hero-btn-bg: #FBF4E8;    /* bouton « Réserver » : fond */
+  --hero-btn-ink: #3B2A20;   /* bouton « Réserver » : texte */
+  --hero-fallback: #1D120D;  /* couleur affichée le temps que la photo charge */
+
+  --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;  /* titres, plats */
+  --sans: "Jost", system-ui, -apple-system, "Segoe UI", sans-serif;  /* petits textes */
+  --radius: 14px;
+}
+
+/* Mode sombre : activé automatiquement si le téléphone est en mode sombre.
+   (Le second bloc ci-dessous sert à forcer le mode avec data-theme="dark".) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --card: #261C16;
+    --inset: #1D1511;
+    --ink: #F3E8D8;
+    --muted: #BBA797;
+    --line: rgba(224, 163, 90, 0.5);
+    --line-soft: rgba(224, 163, 90, 0.26);
+    --accent: #E0A35A;
+    --accent-text: #E8B97B;
+    --rose: #CF9C92;
+    --selected: #3A2A1D;
+    --petal: rgba(207, 156, 146, 0.3);
+    --leaf: rgba(156, 174, 143, 0.22);
+    --chili: #E4694B;
+    --primary: #9CAE8F;
+    --on-primary: #1B110C;
+    --disabled-bg: #3A2E26;
+    --disabled-ink: #9D8A7A;
+    --scrim: rgba(6, 3, 2, 0.72);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --card: #261C16;
+  --inset: #1D1511;
+  --ink: #F3E8D8;
+  --muted: #BBA797;
+  --line: rgba(224, 163, 90, 0.5);
+  --line-soft: rgba(224, 163, 90, 0.26);
+  --accent: #E0A35A;
+  --accent-text: #E8B97B;
+  --rose: #CF9C92;
+  --selected: #3A2A1D;
+  --petal: rgba(207, 156, 146, 0.3);
+  --leaf: rgba(156, 174, 143, 0.22);
+  --chili: #E4694B;
+  --primary: #9CAE8F;
+  --on-primary: #1B110C;
+  --disabled-bg: #3A2E26;
+  --disabled-ink: #9D8A7A;
+  --scrim: rgba(6, 3, 2, 0.72);
+  color-scheme: dark;
+}
+
+/* ==========================================================
+   2. BASE DE LA PAGE
+   ========================================================== */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--stage);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 300;
+  line-height: 1.5;
+}
+body.at-home { overflow: hidden; }
+
+/* Grain de papier, très léger */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* Bande de sécurité sous la barre système, au-dessus des onglets collants */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--stage);
+}
+
+h1, h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  line-height: 1.05;
+  color: var(--ink);
+  text-wrap: balance;
+}
+h1:focus, .stage-title:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* ==========================================================
+   Photo : accueil, fond derrière la carte, confirmation
+   ========================================================== */
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow-y: auto;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 28px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 28px);
+  padding-left: max(24px, env(safe-area-inset-left, 0px));
+  padding-right: max(24px, env(safe-area-inset-right, 0px));
+  color: var(--hero-ink);
+  background: var(--hero-fallback) url("accueil.webp") 40% center / cover no-repeat;
+  overscroll-behavior: none;
+}
+.stage > * { position: relative; z-index: 1; }
+
+/* Voile chaud : sombre en bas pour la phrase, léger en haut pour le nom */
+.stage::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(to top,
+    rgba(24, 14, 10, 0.9) 0%,
+    rgba(24, 14, 10, 0.62) 34%,
+    rgba(24, 14, 10, 0.08) 62%,
+    rgba(24, 14, 10, 0.4) 100%);
+}
+/* Voile d'assombrissement : apparaît quand la carte monte */
+.stage::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 10, 7, 0.84);
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+#home.is-behind { z-index: 0; }
+#home.is-behind::after { opacity: 1; }
+
+.stage-kicker, .stage-bottom { transition: opacity 0.5s ease; }
+#home.is-behind .stage-kicker,
+#home.is-behind .stage-bottom {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease, visibility 0s 0.5s;
+}
+
+.stage-kicker {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+.stage-title {
+  margin: 0 0 28px;
+  max-width: 9em;
+  font-family: var(--serif);
+  font-size: clamp(40px, 12.2vw, 62px); /* taille de la phrase d'accueil */
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1;
+  text-wrap: balance;
+}
+.stage-btn {
+  appearance: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 480px;
+  padding: 18px 26px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--hero-btn-ink);
+  background: var(--hero-btn-bg);
+  border: 1px solid var(--hero-btn-bg);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.stage-btn:active { transform: scale(0.985); }
+.stage-btn span + span { font-size: 18px; letter-spacing: 0; }
+.stage-btn.ghost {
+  justify-content: center;
+  color: var(--hero-ink);
+  background: transparent;
+  border-color: rgba(251, 244, 232, 0.6);
+}
+.stage :focus-visible { outline-color: var(--hero-ink); }
+
+/* Confirmation */
+.thanks {
+  z-index: 40;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.thanks.show { opacity: 1; }
+.thanks .stage-title { margin-bottom: 10px; }
+.thanks-line {
+  margin: 0 0 28px;
+  font-family: var(--serif);
+  font-size: 24px;
+  font-style: italic;
+  font-weight: 500;
+  opacity: 0.92;
+}
+
+/* ==========================================================
+   Page et carte
+   ========================================================== */
+#app {
+  position: relative;
+  z-index: 1;
+  max-width: 480px;
+  margin: 0 auto;
+  padding-block: 16px 96px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  transition: transform 0.95s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* Avant l'entrée : la carte attend sous l'écran, puis monte sur la photo */
+body.at-home #app { transform: translateY(100vh); }
+
+.menu {
+  position: relative;
+  padding: 14px 26px 34px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.75);
+}
+
+/* Second filet intérieur, comme sur un carton imprimé */
+.frame {
+  position: absolute;
+  inset: 7px;
+  z-index: 4;
+  border: 1px solid var(--line-soft);
+  border-radius: 22px;
+  pointer-events: none;
+}
+
+.deco {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.spray {
+  position: absolute;
+  bottom: -34px;
+  left: -22px;
+  width: 96px;
+  height: 128px;
+  color: var(--accent);
+  transform: rotate(202deg);
+}
+
+/* ---------- Arche : le cadrage de la photo d'accueil ---------- */
+.masthead { position: relative; z-index: 1; padding-bottom: 14px; }
+.arch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  height: 112px;
+  margin-inline: -12px;
+  padding-bottom: 14px;
+  color: var(--hero-ink);
+  text-align: center;
+  background: var(--hero-fallback) url("accueil.webp") 40% 24% / cover no-repeat;
+  border-radius: 50% 50% 10px 10px / 100% 100% 10px 10px;
+  overflow: hidden;
+}
+.arch::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(24, 14, 10, 0.82) 0%, rgba(24, 14, 10, 0.2) 70%);
+}
+.arch > * { position: relative; }
+.arch h1 {
+  font-size: 38px;
+  font-style: italic;
+  color: var(--hero-ink);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.4);
+}
+.kicker {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+/* ---------- Onglets ----------
+   La grille est prévue pour 4 onglets : pour en avoir 3 ou 5,
+   change le chiffre dans repeat(4, …). */
+.tabs-wrap {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 3;
+  margin-inline: -26px;
+  padding-inline: 20px;
+  background: var(--card);
+  border-block: 1px solid var(--line-soft);
+}
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.tab {
+  position: relative;
+  appearance: none;
+  min-height: 48px;
+  padding: 10px 2px 12px;
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tab::after {
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.tab[aria-selected="true"] { color: var(--ink); }
+.tab[aria-selected="true"]::after { opacity: 1; }
+.tab-dot {
+  position: absolute;
+  top: 5px;
+  right: 2px;
+  width: 7px;
+  height: 7px;
+  background: var(--rose);
+  border-radius: 50%;
+}
+
+/* ---------- Section ---------- */
+.panel-menu { position: relative; z-index: 1; padding-top: 14px; }
+.panel-menu.fade { animation: rise 0.4s ease both; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.section-head { text-align: center; }
+.section-head .lead {
+  margin: 0 0 2px;
+  font-family: var(--serif);
+  font-size: 22px;
+  font-style: italic;
+  font-weight: 500;
+  color: var(--accent-text);
+}
+
+/* ---------- Plats ----------
+   .dish = une ligne de plat (toute la ligne se touche).
+   .dish-name = titre, .dish-desc = description,
+   .dish-mark = case ronde à droite. */
+.dishes { margin: 0; padding: 0; list-style: none; }
+.dishes li { border-bottom: 1px dashed var(--line); }
+.dishes li:last-child { border-bottom: 0; }
+
+.dish {
+  appearance: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24px;
+  align-items: start;
+  gap: 14px;
+  width: calc(100% + 24px);
+  margin-inline: -12px;
+  padding: 16px 12px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+.dish[aria-pressed="true"] { background: var(--selected); }
+
+.dish-name {
+  display: block;
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.12;
+}
+.dish-desc {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--serif);
+  font-size: 18px;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--muted);
+}
+/* Piments à côté du nom d'un plat (peppers: 3 dans app.js) */
+.peppers {
+  display: inline-flex;
+  gap: 1px;
+  margin-left: 8px;
+  vertical-align: -2px;
+}
+.pepper { width: 20px; height: 20px; color: var(--chili); }
+
+/* Liste déroulante : un bouton visible, pas un simple lien */
+.dish-choice {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 5px 13px;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+/* Pastille de sélection */
+.dish-mark {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  transition: background 0.3s;
+}
+.dish[aria-pressed="true"] .dish-mark { background: var(--accent); }
+.dish[aria-pressed="true"] .dish-mark::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  width: 6px;
+  height: 11px;
+  border: solid var(--card);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* Lien vers la section suivante */
+.next {
+  appearance: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 18px 0 6px;
+  font-family: var(--serif);
+  font-size: 23px;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--accent-text);
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line-soft);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.next::after { content: "→"; font-family: var(--sans); font-style: normal; font-size: 18px; }
+
+/* ---------- Pied de carte (les deux lignes en bas) ---------- */
+.foot {
+  position: relative;
+  z-index: 1;
+  margin-top: 22px;
+  padding-top: 18px;
+  text-align: center;
+  border-top: 1px solid var(--line-soft);
+}
+.foot p {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.foot p + p { margin-top: 4px; }
+
+/* ---------- Boutons ---------- */
+.btn {
+  appearance: none;
+  flex: 1;
+  padding: 16px 24px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--on-primary);
+  background: var(--primary);
+  border: 1px solid var(--primary);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active { transform: scale(0.98); }
+.btn:disabled {
+  color: var(--disabled-ink);
+  background: var(--disabled-bg);
+  border-color: var(--disabled-bg);
+  cursor: not-allowed;
+}
+.btn.ghost {
+  flex: 0 0 auto;
+  color: var(--accent-text);
+  background: transparent;
+  border-color: var(--accent);
+}
+/* ==========================================================
+   5. BOUTON PANIER
+   Bulle en bas à droite. Grisée tant que rien n'est choisi, puis
+   verte avec une pastille qui indique le nombre de choix.
+   ========================================================== */
+.actions {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(22px, env(safe-area-inset-right, 0px));
+  pointer-events: none; /* seul le bouton réagit au toucher */
+  transition: opacity 0.6s ease 0.45s, transform 0.6s ease 0.45s;
+}
+body.at-home .actions { opacity: 0; transform: translateY(24px); } /* caché pendant l'accueil */
+.actions-inner { display: flex; justify-content: flex-end; max-width: 480px; margin: 0 auto; }
+
+.cart {
+  position: relative;
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  padding: 0;
+  color: var(--on-primary);
+  background: var(--primary);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.6);
+  transition: transform 0.15s, background 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+.cart:active { transform: scale(0.94); }
+.cart:disabled {
+  color: var(--disabled-ink);
+  background: var(--disabled-bg);
+  cursor: not-allowed;
+  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.5);
+}
+.cart svg { width: 27px; height: 27px; }
+
+/* Pastille avec le nombre de choix */
+.cart-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding-inline: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--card);
+  background: var(--accent-text);
+  border: 2px solid var(--card);
+  border-radius: 999px;
+}
+/* Petit rebond quand on ajoute un choix */
+.cart.pop { animation: pop 0.35s ease; }
+@keyframes pop { 40% { transform: scale(1.14); } }
+
+/* ==========================================================
+   6. PANNEAU DU BAS ET RÉCAPITULATIF
+   ========================================================== */
+/* ---------- Panneau du bas ---------- */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  visibility: hidden;
+  transition: visibility 0s 0.35s;
+}
+.sheet.open { visibility: visible; transition-delay: 0s; }
+
+.sheet .backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.sheet.open .backdrop { opacity: 1; }
+
+.sheet-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  max-height: 82vh;
+  max-height: 82dvh;
+  margin: 0 auto;
+  padding: 26px 22px calc(20px + env(safe-area-inset-bottom, 0px));
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  border-radius: 24px 24px 0 0;
+  transform: translateY(100%);
+  transition: transform 0.35s ease;
+  outline: none;
+}
+.sheet.open .sheet-panel { transform: none; }
+
+.sheet-panel h2 { font-size: 32px; font-style: italic; margin-bottom: 12px; }
+#sheet-body { flex: 1; min-height: 0; overflow-y: auto; }
+.sheet-actions { display: flex; gap: 12px; margin-top: 18px; }
+
+.opt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 14px 4px;
+  font-family: var(--serif);
+  font-size: 23px;
+  font-weight: 500;
+  text-align: left;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-bottom: 1px dashed var(--line);
+  cursor: pointer;
+}
+.opt[aria-pressed="true"] { color: var(--accent-text); }
+.opt[aria-pressed="true"]::after { content: "✓"; font-family: var(--sans); font-size: 16px; }
+
+/* ---------- Récapitulatif ---------- */
+.recap-section { margin: 0 0 18px; }
+.recap-section h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.recap-section ul { margin: 0; padding: 0; list-style: none; }
+.recap-section li {
+  padding: 8px 0;
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 500;
+  border-bottom: 1px dashed var(--line);
+}
+.recap-section li small {
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--accent-text);
+}
+
+.note-label {
+  display: block;
+  margin: 22px 0 8px;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+textarea {
+  width: 100%;
+  min-height: 90px;
+  padding: 14px;
+  font: inherit;
+  font-size: 16px; /* évite le zoom automatique sur iOS */
+  color: var(--ink);
+  background: var(--inset);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  resize: vertical;
+}
+.status { margin: 14px 0 0; font-size: 15px; color: var(--accent-text); }
+
+/* Aperçu : message Discord simulé (utilisé seulement par la version d'essai) */
+.preview-box {
+  margin: 0 0 22px;
+  padding: 14px 16px;
+  max-width: 480px;
+  color: var(--hero-ink);
+  background: rgba(20, 12, 8, 0.62);
+  border-left: 3px solid var(--primary);
+  border-radius: 4px;
+  font-size: 14px;
+}
+.preview-box h3 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--hero-ink);
+  opacity: 0.8;
+}
+.preview-box dl { margin: 0; }
+.preview-box dt { margin-top: 8px; font-weight: 500; }
+.preview-box dd { margin: 2px 0 0; opacity: 0.8; white-space: pre-line; overflow-wrap: anywhere; }
+
+/* ==========================================================
+   7. MOUVEMENT RÉDUIT
+   Si le téléphone demande moins d'animations, on les coupe toutes.
+   ========================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+</style>
+
+
+  <!-- ======================================================
+       1. ICÔNES
+       Dessinées une fois ici, puis réutilisées avec <use href="#nom">.
+       ====================================================== -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+
+    <!-- Branche fleurie (décor en bas de la carte) -->
+    <symbol id="spray" viewBox="0 0 180 240">
+      <g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M30 236 C40 172 72 118 126 32"/>
+        <g style="fill:var(--leaf)">
+          <path d="M52 176 C76 171 92 156 98 136 C76 136 56 151 52 176Z"/>
+          <path d="M62 150 C42 142 30 122 32 100 C52 106 64 124 62 150Z"/>
+          <path d="M88 112 C112 108 128 92 133 72 C110 74 94 88 88 112Z"/>
+          <path d="M98 88 C84 78 78 62 82 46 C96 54 102 70 98 88Z"/>
+        </g>
+        <path d="M124 100 C138 96 148 88 151 78"/>
+        <path d="M151 78 C141 66 143 52 151 44 C159 52 161 66 151 78Z" style="fill:var(--petal)"/>
+        <g transform="translate(126 32)" style="fill:var(--petal)">
+          <ellipse cx="0" cy="-11" rx="6.5" ry="11"/>
+          <ellipse cx="0" cy="-11" rx="6.5" ry="11" transform="rotate(72)"/>
+          <ellipse cx="0" cy="-11" rx="6.5" ry="11" transform="rotate(144)"/>
+          <ellipse cx="0" cy="-11" rx="6.5" ry="11" transform="rotate(216)"/>
+          <ellipse cx="0" cy="-11" rx="6.5" ry="11" transform="rotate(288)"/>
+          <circle r="2.5"/>
+        </g>
+      </g>
+    </symbol>
+
+    <!-- Piment (affiché à côté d'un plat qui a « peppers: … » dans app.js) -->
+    <symbol id="pepper" viewBox="0 0 24 24">
+      <path d="M6.8 8.2C4.9 13 7.6 19 15 21.2c2 .6 4 .2 5.2-.8-5.1-1-6.6-5.2-6.6-8.6 0-1.6-.4-2.9-1.2-3.6-1.6-1.2-4.2-1.1-5.6-.2Z" fill="currentColor"/>
+      <path d="M10.1 7.4c0-1.9.8-3.3 2.7-4.2" fill="none" stroke-width="1.9" stroke-linecap="round" style="stroke:var(--primary)"/>
+    </symbol>
+  </svg>
+
+  <!-- ======================================================
+       2. ACCUEIL
+       Photo plein écran. Après « Réserver », la photo reste derrière
+       la carte (voir « ACCUEIL » dans app.js).
+       ====================================================== -->
+  <section id="home" class="stage" aria-labelledby="home-title">
+    <!-- Nom du restaurant, en haut -->
+    <p class="stage-kicker">Fleurs d’amour</p>
+    <div class="stage-bottom">
+      <!-- Phrase d'accueil : modifie le texte entre les balises -->
+      <p id="home-title" class="stage-title">My pleasure is your pleasure</p>
+      <button type="button" class="stage-btn" id="home-btn">
+        <span>Réserver</span><span aria-hidden="true">→</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ======================================================
+       3. LA CARTE
+       « inert » : la carte est inactive tant que l'accueil est affiché
+       (app.js retire cet attribut au clic sur « Réserver »).
+       ====================================================== -->
+  <main id="app" inert>
+    <article class="menu">
+      <!-- Décor : la branche fleurie, en bas à gauche de la carte -->
+      <div class="deco" aria-hidden="true">
+        <svg class="spray"><use href="#spray"/></svg>
+      </div>
+      <!-- Second filet intérieur (effet carton imprimé) -->
+      <div class="frame" aria-hidden="true"></div>
+
+      <!-- En-tête : l'arche avec un morceau de la photo -->
+      <header class="masthead">
+        <div class="arch">
+          <h1 tabindex="-1">Fleurs d’amour</h1>
+          <p class="kicker">Carte du soir</p>
+        </div>
+      </header>
+
+      <!-- Onglets : remplis par app.js d'après le menu (Entrées, Plats…) -->
+      <div class="tabs-wrap">
+        <div id="tabs" class="tabs" role="tablist" aria-label="Sections de la carte"></div>
+      </div>
+
+      <!-- Liste des plats de l'onglet choisi : remplie par app.js -->
+      <section id="panel" class="panel-menu" role="tabpanel"></section>
+
+      <!-- Pied de carte -->
+      <footer class="foot">
+        <p>Service à toute heure</p>
+        <p>Une seule table ce soir</p>
+      </footer>
+    </article>
+  </main>
+
+  <!-- ======================================================
+       4. BOUTON PANIER
+       Bulle en bas à droite. app.js affiche le nombre de choix dans
+       la pastille et active le bouton dès qu'il y a un choix.
+       ====================================================== -->
+  <div class="actions" inert>
+    <div class="actions-inner">
+      <button type="button" class="cart" id="order-btn" aria-label="Ma commande (vide)" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2"/>
+          <circle cx="9.5" cy="19.5" r="1.3"/>
+          <circle cx="17" cy="19.5" r="1.3"/>
+        </svg>
+        <span class="cart-count" id="order-count" hidden></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================================================
+       5. PANNEAU DU BAS
+       Sert à deux choses (rempli par app.js) :
+       choisir dans une liste déroulante, et relire la commande.
+       ====================================================== -->
+  <div id="sheet" class="sheet" aria-hidden="true">
+    <div class="backdrop" data-close></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1">
+      <h2 id="sheet-title"></h2>
+      <div id="sheet-body"></div>
+      <div id="sheet-actions" class="sheet-actions"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================
+       6. CONFIRMATION
+       Photo plein écran affichée après l'envoi de la commande.
+       ====================================================== -->
+  <section id="thanks" class="stage thanks" aria-labelledby="thanks-title" hidden>
+    <p class="stage-kicker">Commande reçue</p>
+    <div class="stage-bottom">
+      <!-- Phrases de confirmation : modifie les textes entre les balises -->
+      <p id="thanks-title" class="stage-title" tabindex="-1">Votre table est réservée.</p>
+      <p class="thanks-line">À tout à l’heure.</p>
+      <button type="button" class="stage-btn ghost" id="again-btn">
+        <span>Nouvelle commande</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- config.js : adresse du webhook Discord. app.js : tout le fonctionnement. -->
+  <script>
+/* ==========================================================
+   FLEURS D’AMOUR — fonctionnement du site
+   ----------------------------------------------------------
+   Ce fichier fait tout marcher. Il se lit de haut en bas :
+
+     1. LE MENU          ← c'est ici qu'on ajoute / modifie les plats
+     2. État             ce qui est coché, onglet affiché…
+     3. Outils           petites fonctions réutilisées partout
+     4. Onglets et plats affichage de la carte
+     5. Panneau du bas   listes déroulantes
+     6. Commande         récapitulatif avant l'envoi
+     7. Envoi            message envoyé vers Discord
+     8. Accueil          bouton « Réserver »
+     9. Confirmation     écran final
+    10. Démarrage
+
+   Règles de sécurité : aucune bibliothèque externe, tout le texte
+   affiché passe par textContent (jamais innerHTML), et le seul
+   appel réseau est l'envoi vers le webhook Discord (section 7).
+   ========================================================== */
+(function () {
+  "use strict";
+
+  /* ==========================================================
+     1. LE MENU
+     ==========================================================
+     Le menu est une liste de SECTIONS (une section = un onglet).
+     Chaque section contient une liste de PLATS, dans `items`.
+
+     ► AJOUTER UN PLAT
+       Copie une ligne de plat, colle-la dans `items` de la section
+       voulue, puis change les textes :
+
+         { id: "mon-plat", name: "Nom du plat", desc: "Description." },
+
+     ► MODIFIER UN PLAT  : change `name` (titre) ou `desc` (description).
+     ► SUPPRIMER UN PLAT : efface toute sa ligne.
+     ► CHANGER L'ORDRE   : coupe-colle les lignes.
+
+     ► OPTIONS FACULTATIVES, À AJOUTER DANS LES ACCOLADES D'UN PLAT
+         peppers: 3
+              Affiche 1, 2 ou 3 piments à côté du nom.
+         group: "intensite"
+              Les plats qui ont le même `group` s'excluent entre eux :
+              en cocher un décoche l'autre.
+         options: { label: "Choisir…", choices: ["A", "B", "C"] }
+              Ajoute une liste déroulante. `label` est le texte du
+              bouton, `choices` la liste des choix proposés.
+              Exemple complet : « Choix de la position », plus bas.
+
+     ► RÈGLES À RESPECTER
+       - `id` doit être unique dans TOUT le menu, sans espace ni accent
+         (lettres, chiffres et tirets). Il ne s'affiche jamais : il sert
+         à retenir ce qui est coché.
+       - Les textes sont entre guillemets "…". Pour une apostrophe,
+         utilise ’ (copie-la) plutôt que '.
+       - Chaque ligne de plat se termine par une virgule, sauf la dernière
+         de la liste.
+       - Si le site affiche une page blanche après une modification, une
+         virgule ou un guillemet manque probablement : compare avec la
+         ligne d'à côté.
+
+     ► LES SECTIONS (les onglets)
+       title : nom de l'onglet.
+       lead  : petite phrase en italique sous les onglets.
+       then  : fin du lien « Suite : … » en bas de la section
+               (la dernière section n'en a pas : elle mène à la commande).
+       La barre d'onglets est prévue pour 4 sections. Pour en avoir 5
+       ou 3, change `repeat(4, …)` dans style.css (classe `.tabs`).
+     ========================================================== */
+  const MENU = [
+
+    /* ---------- ONGLET 1 : ENTRÉES ---------- */
+    {
+      id: "entree",
+      title: "Entrées",
+      lead: "Pour commencer",
+      then: "les plats",
+      items: [
+        { id: "massage", name: "Massage", desc: "Nue sur un lit de caresses, entre des mains lentes et une huile tiède." },
+        { id: "calins-nue", name: "Câlins nue", desc: "Peau contre peau, sans autre programme que la chaleur de l’autre." },
+        { id: "attache", name: "Attaché et yeux bandés", desc: "Lorsque certains sens manquent, tous les autres sont décuplés." },
+        { id: "caresses", name: "Caresses mutuelles", desc: "Quatre mains, deux rythmes, un plaisir." },
+        { id: "sex-talk", name: "Sex talk", desc: "Des aveux de désir chaud sur son lit de désir brûlant." },
+        { id: "edging", name: "Edging", desc: "Une montée mijotée à feu doux, jusqu’à ce que le moment soit parfaitement à point." },
+        { id: "grind", name: "Humping", desc: "Peau contre peau, sexe contre sexe." },
+        { id: "nipple", name: "Nipple play", desc: "Dégustation chaleureuse de la poitrine, accompagnée de ses caresses." },
+        { id: "kiss", name: "Full body kiss", desc: "Des baisers partout, sauf sur les lèvres." }
+      ]
+    },
+
+    /* ---------- ONGLET 2 : PLATS ---------- */
+    {
+      id: "plats",
+      title: "Plats",
+      lead: "Le plat de résistance",
+      then: "les desserts",
+      items: [
+        // Plat avec liste déroulante : `options` ajoute le bouton de choix.
+        // Pour changer les positions, modifie la liste `choices`.
+        {
+          id: "position",
+          name: "Choix de la position",
+          desc: "Choisissez comment vous serez servi.",
+          options: {
+            label: "Choisir la position",
+            choices: ["Missionnaire", "Levrette", "Cowgirl", "Cowgirl inversée", "Cuillère", "69", "Debout", "Face à face, assis", "Surprise du chef"]
+          }
+        },
+        { id: "cuni", name: "Cuni", desc: "Vous devenez le plat et serez dévoré lentement." },
+        { id: "blowjob", name: "Blowjob", desc: "My pleasure is your pleasure." }
+      ]
+    },
+
+    /* ---------- ONGLET 3 : DESSERTS ---------- */
+    {
+      id: "dessert",
+      title: "Desserts",
+      lead: "Pour finir en douceur",
+      then: "les extras",
+      items: [
+        { id: "calins-confort", name: "Câlins réconfortants", desc: "Une couverture, deux corps enlacés, et le monde qui ralentit." },
+        { id: "endorphines", name: "Cocktails d’endorphines, tranquillement", desc: "Un mélange de douceur et de caresses, à siroter sans se presser." },
+        { id: "ubereats", name: "Uber Eats", desc: "L’appétit revient après : on commande ce qui vous fait envie, livré à la porte." },
+        { id: "serie", name: "Une série", desc: "Épisode après épisode, blottis sous la couette, jusqu’à ce que le sommeil gagne." }
+      ]
+    },
+
+    /* ---------- ONGLET 4 : EXTRAS ---------- */
+    {
+      id: "extra",
+      title: "Extras",
+      lead: "Les petits plus",
+      // Pas de `then` : la dernière section mène au lien « Voir ma commande ».
+      items: [
+        { id: "musique", name: "Musique", desc: "Bande-son choisie pour combler un sens supplémentaire." },
+        { id: "bougies", name: "Bougies", desc: "Lumières tamisées." },
+        { id: "netflix", name: "Netflix and Chill", desc: "Spectacle son et lumière accompagnant votre repas." },
+        {
+          id: "toy",
+          name: "Sex toy",
+          desc: "Choisissez votre accompagnement.",
+          options: {
+            label: "Choisir l’accompagnement",
+            choices: ["Salade 🍆", "Tomate 📳", "Oignons 🪄"]
+          }
+        },
+        // `group` : soft et rough s'excluent (cocher l'un décoche l'autre).
+        { id: "soft", name: "Extra soft", group: "intensite", desc: "Plus de douceur, plus de lenteur, plus de tendresse." },
+        // `peppers: 3` : affiche 3 piments à côté du nom.
+        { id: "rough", name: "Extra rough", peppers: 3, group: "intensite", desc: "Une pointe de fougue en plus, toujours dans les limites qu’on s’est données." }
+      ]
+    }
+  ];
+
+  /* ----------------------------------------------------------
+     2. ÉTAT
+     Ce que le site retient pendant que la page est ouverte.
+       tab     : numéro de l'onglet affiché (0 = Entrées)
+       picks   : plats cochés, sous la forme
+                 { idDuPlat: { option: "choix de la liste" ou null } }
+       note    : le mot libre pour le chef
+       sending : true pendant l'envoi vers Discord
+       error   : message d'erreur à afficher, sinon ""
+     ---------------------------------------------------------- */
+  const state = { tab: 0, picks: {}, note: "", sending: false, error: "", preview: null };
+
+  // Tous les plats de toutes les sections, à plat (utile pour `group`).
+  const ALL_ITEMS = MENU.flatMap(function (section) { return section.items; });
+
+  /* ----------------------------------------------------------
+     3. OUTILS
+     ---------------------------------------------------------- */
+
+  // Raccourci : trouver un élément de la page par son id.
+  function $(id) { return document.getElementById(id); }
+
+  // Crée un élément HTML.  el("p", { class: "lead", text: "Bonjour" }, enfants…)
+  //   class  → classe CSS      text → texte (sans risque)
+  //   onxxx  → écouteur (onclick…)      autre → attribut HTML
+  function el(tag, props) {
+    const node = document.createElement(tag);
+    const attrs = props || {};
+    Object.keys(attrs).forEach(function (key) {
+      const value = attrs[key];
+      if (key === "class") node.className = value;
+      else if (key === "text") node.textContent = value;
+      else if (key.indexOf("on") === 0) node.addEventListener(key.slice(2), value);
+      else node.setAttribute(key, value);
+    });
+    for (let i = 2; i < arguments.length; i++) {
+      const child = arguments[i];
+      if (Array.isArray(child)) {
+        child.forEach(function (c) { if (c) node.append(c); });
+      } else if (child) {
+        node.append(child);
+      }
+    }
+    return node;
+  }
+
+  // Crée un bouton du panneau du bas.
+  function button(label, cls, onclick, disabled) {
+    const node = el("button", { type: "button", class: "btn " + cls, text: label, onclick: onclick });
+    if (disabled) node.disabled = true;
+    return node;
+  }
+
+  // Dessine une icône définie dans index.html (symbol), par ex. "pepper".
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  function icon(name) {
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("class", name);
+    svg.setAttribute("aria-hidden", "true");
+    const use = document.createElementNS(SVG_NS, "use");
+    use.setAttribute("href", "#" + name);
+    svg.append(use);
+    return svg;
+  }
+
+  // Nombre total de plats cochés / dans une section.
+  function pickedCount() { return Object.keys(state.picks).length; }
+  function countIn(section) {
+    return section.items.filter(function (item) { return state.picks[item.id]; }).length;
+  }
+
+  // Éléments de la page utilisés souvent.
+  const tabsEl = $("tabs");
+  const panelEl = $("panel");
+  const orderBtn = $("order-btn");
+  const countEl = $("order-count");
+  const actionsBar = document.querySelector(".actions");
+
+  /* ----------------------------------------------------------
+     4. ONGLETS ET PLATS (affichage de la carte)
+     ---------------------------------------------------------- */
+
+  // Dessine la barre d'onglets. Un petit point rose signale
+  // les onglets où quelque chose est déjà coché.
+  function renderTabs() {
+    tabsEl.replaceChildren.apply(tabsEl, MENU.map(function (section, i) {
+      const n = countIn(section);
+      return el("button", {
+        type: "button",
+        role: "tab",
+        id: "tab-" + section.id,
+        class: "tab",
+        // Texte lu par les lecteurs d'écran : « Entrées, 2 choisis »
+        "aria-label": section.title + (n ? ", " + n + (n > 1 ? " choisis" : " choisi") : ""),
+        "aria-selected": String(i === state.tab),
+        "aria-controls": "panel",
+        tabindex: i === state.tab ? "0" : "-1",
+        onclick: function () { selectTab(i, false); },
+        onkeydown: tabKeys
+      },
+        el("span", { text: section.title, "aria-hidden": "true" }),
+        n ? el("span", { class: "tab-dot", "aria-hidden": "true" }) : null
+      );
+    }));
+  }
+
+  // Navigation au clavier : flèches gauche/droite, Début, Fin.
+  function tabKeys(event) {
+    const last = MENU.length - 1;
+    let i = state.tab;
+    if (event.key === "ArrowRight") i = i === last ? 0 : i + 1;
+    else if (event.key === "ArrowLeft") i = i === 0 ? last : i - 1;
+    else if (event.key === "Home") i = 0;
+    else if (event.key === "End") i = last;
+    else return;
+    event.preventDefault();
+    selectTab(i, true);
+  }
+
+  // Affiche un autre onglet.
+  function selectTab(i, focusTab) {
+    if (i === state.tab && !focusTab) return;
+    state.tab = i;
+    renderTabs();
+    renderPanel();
+
+    // Petit fondu à l'arrivée de la nouvelle liste.
+    panelEl.classList.remove("fade");
+    void panelEl.offsetWidth; // force le navigateur à relancer l'animation
+    panelEl.classList.add("fade");
+
+    if (focusTab) $("tab-" + MENU[i].id).focus({ preventScroll: true });
+
+    // Si l'on avait défilé, on remonte juste sous les onglets.
+    const limit = document.querySelector(".masthead").getBoundingClientRect().bottom + window.scrollY;
+    if (window.scrollY > limit) window.scrollTo({ top: limit });
+  }
+
+  // Dessine les piments d'un plat : peppers: 3 → trois icônes.
+  function peppers(count) {
+    const wrap = el("span", {
+      class: "peppers",
+      role: "img",
+      "aria-label": count + (count > 1 ? " piments" : " piment")
+    });
+    for (let i = 0; i < count; i++) wrap.append(icon("pepper"));
+    return wrap;
+  }
+
+  // Dessine UNE ligne de plat (nom, description, case à cocher).
+  function dishRow(item) {
+    const pick = state.picks[item.id];
+
+    const name = el("span", { class: "dish-name", text: item.name });
+    if (item.peppers) name.append(peppers(item.peppers));
+
+    const text = el("span", {},
+      name,
+      el("span", { class: "dish-desc", text: item.desc })
+    );
+
+    // Plat avec liste déroulante : bouton « Choisir… » ou choix fait.
+    if (item.options) {
+      const label = pick && pick.option ? "→ " + pick.option : item.options.label + " ▾";
+      text.append(el("span", { class: "dish-choice", text: label }));
+    }
+
+    return el("li", {},
+      el("button", {
+        type: "button",
+        class: "dish",
+        "data-id": item.id,
+        "aria-pressed": String(Boolean(pick)),
+        onclick: function () {
+          // Avec liste déroulante : on ouvre le panneau du bas.
+          // Sinon : on coche / décoche directement.
+          if (item.options) openPicker(item);
+          else togglePick(item);
+        }
+      }, text, el("span", { class: "dish-mark", "aria-hidden": "true" }))
+    );
+  }
+
+  // Lien en bas de liste (« Suite : les plats → »).
+  function nextLink(label, onclick) {
+    return el("button", { type: "button", class: "next", text: label, onclick: onclick });
+  }
+
+  // Dessine la liste de l'onglet affiché.
+  function renderPanel() {
+    const section = MENU[state.tab];
+    const isLast = state.tab === MENU.length - 1;
+
+    // Lien du bas : « Suite : … » ou, dans la dernière section,
+    // « Voir ma commande » (seulement s'il y a des choix).
+    let next = null;
+    if (!isLast) {
+      next = nextLink("Suite : " + section.then, function () { selectTab(state.tab + 1, false); });
+    } else if (pickedCount()) {
+      next = nextLink("Voir ma commande", openOrder);
+    }
+
+    panelEl.setAttribute("aria-labelledby", "tab-" + section.id);
+    panelEl.replaceChildren.apply(panelEl, [
+      el("div", { class: "section-head" },
+        el("p", { class: "lead", text: section.lead })
+      ),
+      el("ul", { class: "dishes" }, section.items.map(dishRow)),
+      next
+    ].filter(Boolean));
+  }
+
+  // Met à jour le panier : activé et pastille avec le nombre de choix.
+  let lastCount = 0;
+  function renderOrderButton() {
+    const n = pickedCount();
+    orderBtn.disabled = n === 0;
+    orderBtn.setAttribute("aria-label",
+      n ? "Ma commande, " + n + " choisi" + (n > 1 ? "s" : "") : "Ma commande (vide)");
+    countEl.hidden = n === 0;
+    countEl.textContent = String(n);
+
+    // Petit « rebond » quand on ajoute un choix.
+    if (n > lastCount) {
+      orderBtn.classList.remove("pop");
+      void orderBtn.offsetWidth;
+      orderBtn.classList.add("pop");
+    }
+    lastCount = n;
+  }
+
+  // Redessine tout. Redonne le focus au plat touché (pour le clavier).
+  function refresh(focusId) {
+    renderTabs();
+    renderPanel();
+    renderOrderButton();
+    if (focusId) {
+      const node = panelEl.querySelector('[data-id="' + focusId + '"]');
+      if (node) node.focus({ preventScroll: true });
+    }
+  }
+
+  // Coche ou décoche un plat (sans liste déroulante).
+  function togglePick(item) {
+    if (state.picks[item.id]) {
+      delete state.picks[item.id];
+    } else {
+      // Plats d'un même `group` : cocher celui-ci décoche les autres.
+      if (item.group) {
+        ALL_ITEMS.forEach(function (other) {
+          if (other.group === item.group) delete state.picks[other.id];
+        });
+      }
+      state.picks[item.id] = { option: null };
+    }
+    refresh(item.id);
+  }
+
+  /* ----------------------------------------------------------
+     5. PANNEAU DU BAS
+     Le même panneau sert à choisir dans une liste déroulante
+     (section 5) et à relire la commande (section 6).
+     ---------------------------------------------------------- */
+  const sheet = $("sheet");
+  const sheetPanel = sheet.querySelector(".sheet-panel");
+  let sheetOpen = false;
+  let lastFocus = null; // élément à retrouver quand le panneau se ferme
+
+  // Remplit le panneau : un titre, un contenu, des boutons.
+  function fillSheet(title, body, actions) {
+    $("sheet-title").textContent = title;
+    $("sheet-body").replaceChildren.apply($("sheet-body"), body);
+    $("sheet-actions").replaceChildren.apply($("sheet-actions"), actions.filter(Boolean));
+  }
+
+  function showSheet() {
+    lastFocus = document.activeElement;
+    sheetOpen = true;
+    sheet.classList.add("open");
+    sheet.setAttribute("aria-hidden", "false");
+    sheetPanel.focus();
+  }
+
+  function closeSheet() {
+    sheetOpen = false;
+    sheet.classList.remove("open");
+    sheet.setAttribute("aria-hidden", "true");
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+
+  // Fermer en touchant le fond sombre, ou avec la touche Échap.
+  sheet.addEventListener("click", function (event) {
+    if (event.target.hasAttribute("data-close")) closeSheet();
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && sheetOpen) closeSheet();
+  });
+
+  // Ouvre la liste déroulante d'un plat (voir `options` dans le menu).
+  function openPicker(item) {
+    const current = state.picks[item.id] ? state.picks[item.id].option : null;
+
+    // Un bouton par choix ; toucher un choix le sélectionne et ferme le panneau.
+    const choices = item.options.choices.map(function (choice) {
+      return el("button", {
+        type: "button",
+        class: "opt",
+        "aria-pressed": String(choice === current),
+        text: choice,
+        onclick: function () {
+          state.picks[item.id] = { option: choice };
+          closeSheet();
+          refresh(item.id);
+        }
+      });
+    });
+
+    // « Retirer » n'apparaît que si le plat est déjà coché.
+    const clear = state.picks[item.id]
+      ? button("Retirer", "ghost", function () {
+          delete state.picks[item.id];
+          closeSheet();
+          refresh(item.id);
+        })
+      : null;
+
+    fillSheet(item.options.label, choices, [clear, button("Fermer", "ghost", closeSheet)]);
+    showSheet();
+  }
+
+  /* ----------------------------------------------------------
+     6. COMMANDE (récapitulatif avant l'envoi)
+     ---------------------------------------------------------- */
+  function fillOrder() {
+    // Un bloc par section, avec seulement les plats cochés.
+    const blocks = MENU.map(function (section) {
+      const chosen = section.items.filter(function (item) { return state.picks[item.id]; });
+      if (!chosen.length) return null;
+      return el("div", { class: "recap-section" },
+        el("h3", { text: section.title }),
+        el("ul", {}, chosen.map(function (item) {
+          const li = el("li", { text: item.name });
+          const option = state.picks[item.id].option;
+          if (option) li.append(" ", el("small", { text: "→ " + option }));
+          return li;
+        }))
+      );
+    }).filter(Boolean);
+
+    // Zone de texte libre.
+    const note = el("textarea", {
+      id: "note",
+      maxlength: "500",
+      placeholder: "Une envie, un détail, une surprise…",
+      oninput: function (event) { state.note = event.target.value; }
+    });
+    note.value = state.note;
+
+    const body = blocks.concat([
+      el("label", { class: "note-label", for: "note", text: "Un mot pour le chef (facultatif)" }),
+      note,
+      state.error ? el("p", { class: "status", role: "alert", text: state.error }) : null
+    ]).filter(Boolean);
+
+    fillSheet("Ma commande", body, [
+      button("Retour", "ghost", closeSheet),
+      button(state.sending ? "Envoi…" : "Envoyer", "", sendOrder, state.sending)
+    ]);
+  }
+
+  function openOrder() {
+    fillOrder();
+    showSheet();
+  }
+
+  orderBtn.addEventListener("click", openOrder);
+
+  /* ----------------------------------------------------------
+     7. ENVOI VERS DISCORD
+     ---------------------------------------------------------- */
+
+  // Fabrique le message Discord : un cadre « Commande » avec une
+  // rubrique par section, et le mot libre à la fin.
+  function buildPayload() {
+    const cfg = window.SALON_CONFIG || {};
+    const fields = MENU.map(function (section) {
+      const lines = section.items
+        .filter(function (item) { return state.picks[item.id]; })
+        .map(function (item) {
+          const option = state.picks[item.id].option;
+          return "• " + item.name + (option ? " → " + option : "");
+        });
+      return lines.length ? { name: section.title, value: lines.join("\n") } : null;
+    }).filter(Boolean);
+
+    const note = state.note.trim();
+    if (note) fields.push({ name: "Un mot pour le chef", value: note.slice(0, 500) });
+
+    return {
+      username: cfg.botName || "Fleurs d’amour",
+      content: "Nouvelle commande",
+      allowed_mentions: { parse: [] }, // empêche tout @mention accidentel
+      embeds: [{
+        title: "Commande",
+        color: 0x56654b, // vert sauge de la barre à gauche du message
+        fields: fields,
+        timestamp: new Date().toISOString()
+      }]
+    };
+  }
+
+  // Envoie la commande. C'est le SEUL appel réseau du site.
+  // APERÇU : aucun message n'est envoyé. On affiche ce que Discord recevrait.
+  function sendOrder() {
+    state.sending = true;
+    state.error = "";
+    fillOrder();
+    setTimeout(function () {
+      state.sending = false;
+      state.preview = buildPayload().embeds[0].fields;
+      closeSheet();
+      showThanks();
+    }, 700);
+  }
+
+  /* ----------------------------------------------------------
+     8. ACCUEIL : « Réserver » assombrit la photo, qui reste
+        derrière la carte, et la carte monte par-dessus
+     ---------------------------------------------------------- */
+  const home = $("home");
+
+  $("home-btn").addEventListener("click", function () {
+    // On active la carte et le panier, on désactive l'accueil.
+    $("app").inert = false;
+    actionsBar.inert = false;
+    home.inert = true;
+    document.body.classList.remove("at-home"); // la carte monte (animation CSS)
+    home.classList.add("is-behind");           // la photo s'assombrit et passe derrière
+    document.querySelector(".masthead h1").focus({ preventScroll: true });
+  });
+
+  /* ----------------------------------------------------------
+     9. CONFIRMATION : la photo revient en plein écran
+     ---------------------------------------------------------- */
+  const thanks = $("thanks");
+
+  function previewBox() {
+    const dl = el("dl");
+    (state.preview || []).forEach(function (f) {
+      dl.append(el("dt", { text: f.name }), el("dd", { text: f.value }));
+    });
+    return el("div", { class: "preview-box" },
+      el("h3", { text: "Aperçu · message reçu sur Discord" }), dl);
+  }
+
+  function showThanks() {
+    const old = thanks.querySelector(".preview-box");
+    if (old) old.remove();
+    thanks.querySelector(".stage-bottom").insertBefore(previewBox(), $("again-btn"));
+    $("app").inert = true;
+    actionsBar.inert = true;
+    thanks.hidden = false;
+    void thanks.offsetWidth; // lance le fondu
+    thanks.classList.add("show");
+    $("thanks-title").focus({ preventScroll: true });
+  }
+
+  // « Nouvelle commande » : on efface tout et on revient à la carte.
+  $("again-btn").addEventListener("click", function () {
+    state.picks = {};
+    state.note = "";
+    state.error = "";
+    state.tab = 0;
+    thanks.classList.remove("show");
+    setTimeout(function () { thanks.hidden = true; }, 900);
+    $("app").inert = false;
+    actionsBar.inert = false;
+    window.scrollTo({ top: 0 });
+    refresh();
+    document.querySelector(".masthead h1").focus({ preventScroll: true });
+  });
+
+  /* ----------------------------------------------------------
+     10. DÉMARRAGE
+     ---------------------------------------------------------- */
+  document.body.classList.add("at-home"); // l'accueil est affiché au début
+  refresh();
+})();
+
+</script>
+
+</body></html>
