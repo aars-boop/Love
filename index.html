@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<meta name="color-scheme" content="light"/>
+<meta name="theme-color" content="#0d0d0f"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Love"/>
+<title>Love</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;cursor:default}
+:root{
+  color-scheme:only light;
+  --pink:#fd5068;--orange:#ff8c42;--green:#21d07e;--blue:#30c5f5;
+  --bg:#0d0d0f;--surface:#18181f;--surface2:#222230;--border:rgba(255,255,255,.12);
+  --text:#fff;--sub:#6e6e80;
+  --nav-h:62px;--hdr-h:52px;
+}
+html,body{height:100%;width:100%;overflow:hidden;background:var(--bg) !important;position:fixed;top:0;left:0;color:var(--text) !important}
+body{font-family:'Inter',sans-serif;display:flex;flex-direction:column;max-width:430px;margin:0 auto}
+
+/* ══ LOCK ══ */
+#lock-screen{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center}
+.lock-emoji{font-size:3.4rem;margin-bottom:20px;animation:floatUp 3s ease-in-out infinite}
+.lock-title{font-size:1.75rem;font-weight:900;letter-spacing:-.5px;margin-bottom:10px;color:var(--text)}
+.lock-title em{font-style:normal;background:linear-gradient(135deg,var(--pink),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.lock-sub{font-size:.83rem;color:var(--sub);margin-bottom:30px;line-height:1.75;max-width:260px}
+.lock-input{width:100%;max-width:280px;padding:14px 18px;border-radius:14px;background:var(--surface) !important;border:1.5px solid var(--border);color:var(--text) !important;font-size:1rem;font-family:'Inter',sans-serif;outline:none;text-align:center;letter-spacing:3px;transition:border-color .2s;-webkit-text-fill-color:var(--text) !important;appearance:none;-webkit-appearance:none}
+.lock-input:focus{border-color:var(--pink)}
+.lock-input.error{border-color:var(--pink);animation:shake .35s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.lock-btn{margin-top:14px;width:100%;max-width:280px;padding:14px;border-radius:14px;border:none;background:linear-gradient(135deg,var(--pink),var(--orange));color:#fff;font-size:.92rem;font-weight:700;font-family:'Inter',sans-serif;cursor:pointer;letter-spacing:.3px;box-shadow:0 6px 20px rgba(253,80,104,.35);transition:transform .18s}
+.lock-btn:active{transform:scale(.97)}
+.lock-error{font-size:.78rem;color:var(--pink);margin-top:10px;opacity:0;transition:opacity .2s;font-weight:600}
+.lock-error.show{opacity:1}
+
+#game-select{position:fixed;inset:0;z-index:9997;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;padding:32px 24px;text-align:center}
+#game-select>:first-child{margin-top:auto}
+#game-select>:last-child{margin-bottom:auto}
+#game-select.show{display:flex}
+.gs-logo{font-size:1.55rem;font-weight:900;letter-spacing:-1.5px;background:linear-gradient(135deg,var(--pink),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:28px}
+.gs-title{font-size:1.6rem;font-weight:900;letter-spacing:-.5px;margin-bottom:6px;color:var(--text)}
+.gs-sub{font-size:.83rem;color:var(--sub);margin-bottom:32px;line-height:1.65}
+.gs-cards{display:flex;flex-direction:column;gap:14px;width:100%;max-width:320px}
+.gs-card{display:flex;align-items:center;gap:16px;border:none;border-radius:18px;padding:18px 20px;cursor:pointer;font-family:inherit;text-align:left;transition:transform .18s,box-shadow .2s;width:100%}
+.gs-card:active{transform:scale(.97)}
+.gs-card:hover{transform:translateY(-2px)}
+.gs-card-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;flex-shrink:0}
+.gs-card-txt{flex:1}
+.gs-card-name{font-size:1rem;font-weight:800;letter-spacing:-.2px;margin-bottom:3px}
+.gs-card-desc{font-size:.74rem;opacity:.75;font-weight:500}
+.gs-card-arr{font-size:1.1rem;opacity:.6}
+.gs-love{background:linear-gradient(135deg,rgba(253,80,104,.15),rgba(255,140,66,.1));border:1.5px solid rgba(253,80,104,.25);color:var(--text);box-shadow:0 8px 28px rgba(253,80,104,.15)}
+.gs-quiz{background:linear-gradient(135deg,rgba(48,197,245,.12),rgba(33,208,126,.08));border:1.5px solid rgba(48,197,245,.2);color:var(--text);box-shadow:0 8px 28px rgba(48,197,245,.1)}
+</style>
+</head>
+<body>
+
+<!-- LOCK -->
+<div id="lock-screen">
+  <div class="lock-emoji">🔐</div>
+  <div class="lock-title"><em>Espace</em> Réservé</div>
+  <div class="lock-sub">Entre le mot de passe pour le découvrir.</div>
+  <input class="lock-input" id="lock-input" type="password" placeholder="••••••••" maxlength="32" onkeydown="if(event.key==='Enter')checkPassword()"/>
+  <button class="lock-btn" onclick="checkPassword()">Ouvrir ❤️</button>
+  <div class="lock-error" id="lock-error">Mot de passe incorrect 🙈</div>
+</div>
+
+<!-- GAME SELECT -->
+<div id="game-select">
+  <div class="gs-logo">love</div>
+  <div class="gs-title">Que veux-tu jouer ?</div>
+  <div class="gs-sub">Choisis ton expérience pour ce soir 🌙</div>
+  <div class="gs-cards">
+    <button class="gs-card" onclick="window.location.href='cadeau/gift.html'" style="background:linear-gradient(135deg,rgba(251,191,36,.12),rgba(255,140,66,.08));border:1.5px solid rgba(251,191,36,.22);color:var(--text);box-shadow:0 8px 28px rgba(251,191,36,.1)">
+      <div class="gs-card-icon" style="background:rgba(251,191,36,.15)">🎁</div>
+      <div class="gs-card-txt">
+        <div class="gs-card-name">Le Cadeau</div>
+        <div class="gs-card-desc">Mon anniversaire, mon cadeau &lt;3</div>
+      </div>
+      <div class="gs-card-arr">›</div>
+    </button>
+    <button class="gs-card" onclick="window.location.href='netfloux/netfloux.html'" style="background:linear-gradient(135deg,rgba(229,9,20,.12),rgba(255,140,66,.08));border:1.5px solid rgba(229,9,20,.22);color:var(--text);box-shadow:0 8px 28px rgba(229,9,20,.1)">
+      <div class="gs-card-icon" style="background:rgba(229,9,20,.15)">🍿</div>
+      <div class="gs-card-txt">
+        <div class="gs-card-name">Netfloux</div>
+        <div class="gs-card-desc">Netflix and chill</div>
+      </div>
+      <div class="gs-card-arr">›</div>
+    </button>
+    <button class="gs-card" onclick="window.location.href='fleurs/fleurs.html'" style="background:linear-gradient(135deg,rgba(244,114,182,.12),rgba(255,140,66,.08));border:1.5px solid rgba(244,114,182,.22);color:var(--text);box-shadow:0 8px 28px rgba(244,114,182,.1)">
+      <div class="gs-card-icon" style="background:rgba(244,114,182,.15)">🌹</div>
+      <div class="gs-card-txt">
+        <div class="gs-card-name">Les Fleurs d'Amour</div>
+        <div class="gs-card-desc">Le restaurant où vous serez le dessert</div>
+      </div>
+      <div class="gs-card-arr">›</div>
+    </button>
+    <button class="gs-card gs-love" onclick="launchLove()">
+      <div class="gs-card-icon" style="background:rgba(253,80,104,.15)">💘</div>
+      <div class="gs-card-txt">
+        <div class="gs-card-name">Love</div>
+        <div class="gs-card-desc">Swipe les expériences qui t'attirent</div>
+      </div>
+      <div class="gs-card-arr">›</div>
+    </button>
+    <button class="gs-card gs-quiz" onclick="launchQuiz()">
+      <div class="gs-card-icon" style="background:rgba(48,197,245,.15)">🧠</div>
+      <div class="gs-card-txt">
+        <div class="gs-card-name">Quizz</div>
+        <div class="gs-card-desc">Me connais-tu ?</div>
+      </div>
+      <div class="gs-card-arr">›</div>
+    </button>
+    <button class="gs-card" onclick="window.location.href='divertissement.html'" style="background:linear-gradient(135deg,rgba(168,85,247,.12),rgba(251,191,36,.08));border:1.5px solid rgba(168,85,247,.2);color:var(--text);box-shadow:0 8px 28px rgba(168,85,247,.1)">
+      <div class="gs-card-icon" style="background:rgba(168,85,247,.15)">🎲</div>
+      <div class="gs-card-txt">
+        <div class="gs-card-name">Divertissement</div>
+        <div class="gs-card-desc">De nouvelles façons de passer le temps</div>
+      </div>
+      <div class="gs-card-arr">›</div>
+    </button>
+    <button class="gs-card" onclick="window.location.href='amigestouche.html'" style="background:linear-gradient(135deg,rgba(33,208,126,.1),rgba(48,197,245,.08));border:1.5px solid rgba(33,208,126,.2);color:var(--text);box-shadow:0 8px 28px rgba(33,208,126,.08)">
+      <div class="gs-card-icon" style="background:rgba(33,208,126,.15)">👶</div>
+      <div class="gs-card-txt">
+        <div class="gs-card-name">Amigestouche</div>
+        <div class="gs-card-desc">Suivi parent-professeur</div>
+      </div>
+      <div class="gs-card-arr">›</div>
+    </button>
+  </div>
+</div>
+
+<script>
+/* ══ PASSWORD ══ */
+const PASSWORD='samiloud';
+
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone=()=>window.navigator.standalone===true||window.matchMedia('(display-mode:standalone)').matches;
+
+function tryFullscreen(){
+  if(isStandalone())return;
+  if(isStandalone()||isIOS())return;
+  const el=document.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen||el.mozRequestFullScreen;if(req)req.call(el).catch(()=>{});
+}
+
+function checkPassword(){
+  const inp=document.getElementById('lock-input'),err=document.getElementById('lock-error');
+  if(inp.value===PASSWORD){
+    document.getElementById('lock-screen').style.display='none';
+    try{sessionStorage.setItem('unlocked','1');}catch(e){}
+    tryFullscreen();
+    document.getElementById('game-select').classList.add('show');
+  } else {
+    inp.classList.remove('error');void inp.offsetWidth;inp.classList.add('error');
+    err.classList.add('show');inp.value='';
+    setTimeout(()=>err.classList.remove('show'),2500);
+  }
+}
+
+function launchLove(){
+  window.location.href='love.html';
+}
+function launchQuiz(){
+  window.location.href='quizz.html';
+}
+</script>
+</body>
+</html>
